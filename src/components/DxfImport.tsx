@@ -68,7 +68,14 @@ export function DxfImport({ job, onChange }: { job: JobInput; onChange: (job: Jo
         <table className="w-full border-collapse text-xs">
           <thead><tr className="bg-neutral-100"><th className="border border-neutral-300 p-2 text-left">Файл</th>{columns.map(([key, label]) => <th key={key} className="border border-neutral-300 p-2">{label}</th>)}<th className="border border-neutral-300 p-2">Выбор</th></tr></thead>
           <tbody>{parts.map(part => <tr key={part.id} className={selected === part.id ? 'bg-blue-50' : ''}>
-            <td className="min-w-40 max-w-60 break-words border border-neutral-300 p-2">{part.fileName}{part.warnings.map(w => <p key={w} className="mt-1 text-amber-800">{w}</p>)}</td>
+            <td className="min-w-40 max-w-60 break-words border border-neutral-300 p-2">{part.fileName}
+              {part.preview && <details className="mt-1">
+                <summary className="cursor-pointer text-blue-800">Контуры реза</summary>
+                <svg role="img" aria-label={part.fileName} viewBox={part.preview.viewBox} className="mt-2 h-40 w-full bg-white">
+                  <path d={part.preview.path} fill="none" stroke="#075985" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                </svg>
+              </details>}
+              {part.warnings.map(w => <p key={w} className="mt-1 text-amber-800">{w}</p>)}</td>
             {columns.map(([key, label]) => <td key={key} className="border border-neutral-300 p-1"><input aria-label={`${part.fileName}: ${label}`} type="number" min={key === 'partCount' ? 1 : 0} step={key === 'partCount' || key === 'pierceCount' ? 1 : 0.01} value={part[key]} onChange={e => edit(part, key, e.target.value)} className="w-24 border border-neutral-300 bg-white px-2 py-2" /></td>)}
             <td className="border border-neutral-300 p-2"><button type="button" onClick={() => apply(part)} className="whitespace-nowrap border border-neutral-600 px-3 py-2 hover:bg-neutral-100">{selected === part.id ? 'Применить снова' : 'В калькулятор'}</button>{selected === part.id && <p className="mt-1 text-blue-800">Выбрана</p>}</td>
           </tr>)}</tbody>
